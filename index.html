@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Direitos e Serviços Sociais Simplificado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #E0F2F1; }
+        .chat-container { height: 70vh; max-height: 800px; }
+        .user-bubble { background-color: #38B2AC; }
+        .system-bubble { background-color: #FFFFFF; }
+        .action-button { transition: background-color 0.2s, transform 0.1s; }
+        .action-button:hover { transform: translateY(-1px); }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex items-center justify-center min-h-screen">
+    <div id="app" class="w-full max-w-xl mx-auto bg-teal-50 rounded-xl shadow-2xl overflow-hidden">
+        <header class="bg-teal-600 p-4 text-white text-center">
+            <h1 class="text-2xl font-extrabold flex items-center justify-center">
+                🤖 Guia Social Simplificado
+            </h1>
+            <p class="text-sm opacity-90">Seu assistente para encontrar direitos e serviços.</p>
+        </header>
+
+        <!-- Área de Chat -->
+        <div id="chat-container" class="chat-container flex flex-col p-4 overflow-y-auto custom-scrollbar">
+            <!-- Mensagens do Chat Aqui -->
+        </div>
+
+        <!-- Área de Opções/Ações -->
+        <div id="options-container" class="p-4 bg-white border-t border-teal-200">
+            <!-- Botões de Ação Aqui -->
+        </div>
+
+        <!-- Modal de Suporte/Ação Final -->
+        <div id="support-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl relative border-t-8 border-teal-500">
+                <button class="absolute top-3 right-3 text-gray-400 hover:text-gray-700 text-3xl font-bold" onclick="document.getElementById('support-modal').classList.add('hidden')">&times;</button>
+                <h2 class="text-2xl font-bold text-teal-700 mb-4">Ação Sugerida</h2>
+                <p id="modal-info" class="text-gray-700 mb-6"></p>
+                <a id="modal-link" href="#" target="_blank" class="block text-center bg-teal-500 text-white font-bold py-3 px-6 w-full rounded-lg hover:bg-teal-600 transition shadow-md">Ver Detalhes Oficiais</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const optionsContainer = document.getElementById('options-container');
+        const supportModal = document.getElementById('support-modal');
+        const modalInfo = document.getElementById('modal-info');
+        const modalLink = document.getElementById('modal-link');
+
+        // Estrutura da Árvore de Decisão
+        const flow = {
+            start: {
+                message: "Olá! Eu sou o seu Guia Social. Em qual área você precisa de ajuda hoje?",
+                options: [
+                    { text: "💰 Ajuda Financeira/Bolsa", next: "financeira" },
+                    { text: "🏠 Moradia e Documentos", next: "moradia" },
+                    { text: "🎓 Educação e Cursos", next: "educacao" },
+                ]
+            },
+            financeira: {
+                message: "Qual a sua situação de renda?",
+                options: [
+                    { text: "Renda muito baixa (Desempregado/Informal)", next: "bolsa_familia" },
+                    { text: "Perdi o Emprego (Formal)", next: "seguro_desemprego" },
+                    { text: "Quero crédito para começar um negócio", next: "microcredito" }
+                ]
+            },
+            moradia: {
+                message: "Sobre qual tópico você precisa de informação?",
+                options: [
+                    { text: "Como tirar RG/CPF?", next: "documentos_basicos" },
+                    { text: "Auxílio Aluguel/Moradia", next: "auxilio_moradia" },
+                ]
+            },
+            educacao: {
+                message: "Selecione o tipo de auxílio educacional:",
+                options: [
+                    { text: "Cursos Profissionalizantes Gratuitos", next: "cursos_gratuitos" },
+                    { text: "Bolsas de Estudo para faculdade", next: "bolsas_faculdade" },
+                ]
+            },
+            
+            // Resultados Finais (Ações)
+            bolsa_familia: { 
+                action: { 
+                    info: "O programa Bolsa Família é destinado a famílias de baixa renda. É necessário estar inscrito no Cadastro Único (CadÚnico).", 
+                    link: "https://www.gov.br/cidadania/pt-br/servicos/auxilios-e-beneficios/bolsa-familia" 
+                } 
+            },
+            seguro_desemprego: { 
+                action: { 
+                    info: "O Seguro Desemprego é um benefício temporário para trabalhadores formais demitidos sem justa causa. O pedido é feito online ou em uma agência.", 
+                    link: "https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/seguro-desemprego" 
+                } 
+            },
+            microcredito: { 
+                action: { 
+                    info: "Programas de Microcrédito (como Crediamigo) oferecem pequenos empréstimos para MEI e empreendedores informais de baixa renda.", 
+                    link: "https://www.bndes.gov.br/wps/portal/site/home/financiamento/produto/microcredito" 
+                } 
+            },
+            documentos_basicos: { 
+                action: { 
+                    info: "O RG (ou CNH) e CPF são essenciais. Você deve procurar o Poupatempo ou a Polícia Civil de sua cidade para agendamento.", 
+                    link: "https://www.gov.br/pt-br/servicos/solicitar-carteira-de-identidade" 
+                } 
+            },
+            auxilio_moradia: { 
+                action: { 
+                    info: "O Auxílio Moradia ou Aluguel Social é um benefício municipal, geralmente concedido em caráter emergencial. Procure a Secretaria de Assistência Social da Prefeitura.", 
+                    link: "https://www.cidades.gov.br/" 
+                } 
+            },
+            cursos_gratuitos: { 
+                action: { 
+                    info: "Procure programas como Pronatec, Senai, Senac e as plataformas de educação a distância (EAD) do Governo Federal.", 
+                    link: "https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/qualificacao-e-emprego" 
+                } 
+            },
+            bolsas_faculdade: { 
+                action: { 
+                    info: "Programas como o Prouni (bolsas integrais e parciais) e FIES (financiamento) são as principais opções para ensino superior.", 
+                    link: "https://prouniportal.mec.gov.br/" 
+                } 
+            },
+        };
+
+        let currentStep = 'start';
+
+        // Função para adicionar uma bolha de chat
+        function addMessage(text, isUser = false) {
+            const messageEl = document.createElement('div');
+            messageEl.className = `p-3 max-w-[80%] my-2 rounded-lg shadow-md ${isUser ? 'user-bubble text-white ml-auto' : 'system-bubble text-gray-800 mr-auto'}`;
+            messageEl.textContent = text;
+            chatContainer.appendChild(messageEl);
+            // Auto-scroll
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Função para exibir as opções de botões
+        function renderOptions(options) {
+            optionsContainer.innerHTML = '';
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'action-button bg-teal-500 text-white font-semibold py-3 px-4 w-full rounded-lg mb-2 hover:bg-teal-600';
+                button.textContent = option.text;
+                button.onclick = () => handleOptionClick(option.text, option.next);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Função para lidar com o clique na opção
+        function handleOptionClick(text, nextStep) {
+            addMessage(text, true); // Adiciona a escolha do usuário
+            currentStep = nextStep;
+            
+            // Verifica se é um passo de resultado (ação)
+            if (flow[currentStep].action) {
+                const action = flow[currentStep].action;
+                addMessage(`Entendido. Você precisa de informações sobre: ${action.info}`, false);
+                
+                // Exibe o modal com a ação sugerida
+                modalInfo.textContent = action.info;
+                modalLink.href = action.link;
+                supportModal.classList.remove('hidden');
+
+                // Volta para o início após a ação
+                setTimeout(() => {
+                    currentStep = 'start';
+                    addMessage("Posso ajudar em algo mais?", false);
+                    renderOptions(flow[currentStep].options);
+                }, 3000);
+
+            } else {
+                // Se for um passo de navegação
+                const nextStepData = flow[currentStep];
+                addMessage(nextStepData.message, false);
+                renderOptions(nextStepData.options);
+            }
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            const startData = flow['start'];
+            addMessage(startData.message, false);
+            renderOptions(startData.options);
+        });
+    </script>
+</body>
+</html>
